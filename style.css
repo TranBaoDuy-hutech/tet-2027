@@ -113,3 +113,6 @@ dialog p{font-size:17px}
 .remember{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 #remember{accent-color:#ffcf76}
 #saved{font-size:13px;color:#ffda94;margin:6px 0 14px}
+#resetMusic[hidden]{display:none}
+#resetMusic{margin:10px auto 0;border:none;padding:8px}
+#music.blocked{box-shadow:0 0 0 3px #ffd97966,0 0 18px #ffcf66}

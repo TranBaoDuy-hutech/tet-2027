@@ -32,12 +32,13 @@
 <aside id="player" popover>
 <strong>Nhạc Tết</strong>
 <button id="dismiss" popovertarget="player" popovertargetaction="hide" aria-label="Đóng trình phát">×</button>
-<p id="track" role="status">Chọn nhạc để phát khi mở trang trên thiết bị này.</p>
-<audio loop controls hidden preload="auto"></audio>
-<label class="remember"><input type="checkbox" id="remember" checked> Nhớ nhạc trên trình duyệt này</label>
+<p id="track" role="status">Nhạc Tết Đinh Mùi</p>
+<audio loop controls preload="auto" data-title="Nhạc Tết Đinh Mùi" data-default="./nhac-tet.m4a"></audio>
+<label class="remember"><input type="checkbox" id="remember" checked> Nhớ nhạc tự chọn trên máy này</label>
 <p id="saved" role="status"></p>
 <input id="song" type="file" accept="audio/*,video/mp4,.m4a,.mp3" hidden>
-<button id="choose">Chọn nhạc hoặc video</button>
+<button id="choose">Đổi nhạc</button>
+<button id="resetMusic" hidden>Dùng nhạc mặc định</button>
 <a href="https://vt.tiktok.com/ZStREEXxs/" target="_blank" rel="noopener noreferrer">Mở trên TikTok ↗</a>
 </aside>
 <main>

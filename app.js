@@ -230,9 +230,10 @@ function stopRetrying() {
   document.removeEventListener('keydown', retryPlayback, true);
 }
 function retryPlayback(event) {
-  if (!waiting || !audio.src || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (!waiting || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.target.closest?.('audio, #choose, #song')) return;
-  playTrack();
+  if (!audio.src) useDefault();
+  else playTrack();
 }
 async function playTrack() {
   const src = audio.src;
@@ -241,7 +242,10 @@ async function playTrack() {
   } catch (error) {
     if (src !== audio.src || error.name === 'AbortError') return;
     if (error.name === 'NotAllowedError') {
-      if (audio.paused) statusLine.textContent = 'Nhấn phát để nghe nhạc.';
+      if (audio.paused) {
+        statusLine.textContent = 'Chạm để nghe nhạc.';
+        musicButton.classList.add('blocked');
+      }
     } else {
       showAudioError();
     }
@@ -254,6 +258,7 @@ function showAudioError() {
 }
 audio.onplaying = () => {
   stopRetrying();
+  musicButton.classList.remove('blocked');
   musicButton.classList.add('playing');
   statusLine.textContent = audio.dataset.title;
 };
@@ -303,7 +308,7 @@ function startFile(file) {
   if (sourceURL) URL.revokeObjectURL(sourceURL);
   sourceURL = URL.createObjectURL(file);
   audio.src = sourceURL;
-  audio.hidden = false;
+  $('#resetMusic').hidden = false;
   statusLine.textContent = audio.dataset.title = file.name;
   $('#choose').textContent = 'Đổi nhạc';
   playTrack();
@@ -317,12 +322,29 @@ picker.onchange = () => {
   updateSaved();
 };
 remember.onchange = updateSaved;
-localTrack('read').then(file => {
-  if (!file || selected || !remember.checked) return;
-  waiting = true;
-  document.addEventListener('click', retryPlayback, true);
-  document.addEventListener('keydown', retryPlayback, true);
-  startFile(file);
-}).catch(() => {
-  saved.textContent = 'Không đọc được nhạc đã lưu. Bạn vẫn có thể chọn tệp.';
+function useDefault() {
+  if (sourceURL) URL.revokeObjectURL(sourceURL);
+  sourceURL = null;
+  selected = null;
+  $('#resetMusic').hidden = true;
+  audio.src = audio.dataset.default;
+  statusLine.textContent = audio.dataset.title = 'Nhạc Tết Đinh Mùi';
+  playTrack();
+}
+$('#resetMusic').onclick = () => {
+  useDefault();
+  updateSaved();
+};
+
+// Start even when private browsing prevents reading saved preferences.
+waiting = true;
+document.addEventListener('click', retryPlayback, true);
+document.addEventListener('keydown', retryPlayback, true);
+Promise.race([
+  localTrack('read').catch(() => null),
+  new Promise(resolve => setTimeout(resolve, 400))
+]).then(file => {
+  if (selected || audio.src) return;
+  if (file && remember.checked) startFile(file);
+  else useDefault();
 });
