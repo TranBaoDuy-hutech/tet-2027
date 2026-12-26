@@ -96,23 +96,10 @@ dialog p{font-size:17px}
 .tools{display:flex;gap:10px;align-items:center}
 #music{width:50px;height:50px;justify-content:center;padding:0;color:#ffdc8a}
 #music.playing{background:#ffcf76;color:#870b0b;box-shadow:0 0 22px #ffa02c80}
-#player{position:fixed;inset:clamp(80px,12vh,130px) 5% auto auto;margin:0;width:min(90vw,336px);padding:22px;background:linear-gradient(135deg,#920f0b,#520104);color:#fff1c7;border:1px solid #efa64e;border-radius:18px;box-shadow:0 16px 52px #32000699}
-#player strong{font:bold 24px 'Times New Roman',serif}
-#dismiss{position:absolute;right:6px;top:6px;padding:6px 12px;font-size:24px;border:0;background:none}
-#track{font-size:14px;margin:14px 0;overflow-wrap:anywhere}
-#player audio{width:100%;height:46px;margin-bottom:14px}
-#choose{width:100%;justify-content:center;background:#ffda86;color:#740903}
-#player a{display:block;margin-top:16px;color:#ffdda7;text-align:center;font-size:14px}
 @media(max-width:760px),(max-aspect-ratio:1/1){
-#music{width:42px;height:42px}.tools{gap:7px}#player{top:68px}
+#music{width:42px;height:42px}.tools{gap:7px}
 }
 @media(max-width:365px){
 #fireworks{font-size:12px;padding:9px}#fireworks svg{display:none}.brand{font-size:19px}
 }
-#player audio[hidden]{display:none}
-.remember{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
-#remember{accent-color:#ffcf76}
-#saved{font-size:13px;color:#ffda94;margin:6px 0 14px}
-#resetMusic[hidden]{display:none}
-#resetMusic{margin:10px auto 0;border:none;padding:8px}
-#music.blocked{box-shadow:0 0 0 3px #ffd97966,0 0 18px #ffcf66}
+#music.playing .off,#music:not(.playing) .on{display:none}

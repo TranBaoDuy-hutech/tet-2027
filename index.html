@@ -6,9 +6,9 @@
 <title>Tết Việt • Đinh Mùi 2027</title>
 <meta name="description" content="Đếm ngược đến giao thừa Đinh Mùi, hái lộc và gửi lời chúc Tết đến người thân.">
 <meta name="theme-color" content="#600305">
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=music2">
 <link rel="preload" as="image" href="./dinh-mui.png">
-<script defer src="./app.js"></script>
+<script defer src="./app.js?v=music2"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -23,24 +23,17 @@
 <header>
 <div class="brand"><svg viewBox="-30 -30 60 60"><use href="#mai"/></svg>Tết Việt</div>
 <div class="tools">
-<button id="music" popovertarget="player" aria-label="Nhạc Tết" title="Nhạc Tết">
-<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 5v10.4a4 3.3 0 1 0 2 2.8V9l9-2v6.4a4 3.3 0 1 0 2 2.8V2z"/></svg>
+<button id="music" type="button" aria-label="Phát nhạc" title="Phát nhạc">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/>
+<path class="on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+<path class="off" d="m16 10 5 5m0-5-5 5"/>
+</svg>
 </button>
 <button id="fireworks"><svg viewBox="0 0 24 24"><use href="#fire"/></svg> Bắn pháo hoa</button>
 </div>
 </header>
-<aside id="player" popover>
-<strong>Nhạc Tết</strong>
-<button id="dismiss" popovertarget="player" popovertargetaction="hide" aria-label="Đóng trình phát">×</button>
-<p id="track" role="status">Nhạc Tết Đinh Mùi</p>
-<audio loop controls preload="auto" data-title="Nhạc Tết Đinh Mùi" data-default="./nhac-tet.m4a"></audio>
-<label class="remember"><input type="checkbox" id="remember" checked> Nhớ nhạc tự chọn trên máy này</label>
-<p id="saved" role="status"></p>
-<input id="song" type="file" accept="audio/*,video/mp4,.m4a,.mp3" hidden>
-<button id="choose">Đổi nhạc</button>
-<button id="resetMusic" hidden>Dùng nhạc mặc định</button>
-<a href="https://vt.tiktok.com/ZStREEXxs/" target="_blank" rel="noopener noreferrer">Mở trên TikTok ↗</a>
-</aside>
+<audio id="soundtrack" src="./nhac-tet.m4a" preload="auto" loop hidden></audio>
 <main>
 <section>
 <div class="year">Xuân Đinh Mùi</div>

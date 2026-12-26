@@ -215,136 +215,39 @@ $('.page').addEventListener('click',e=>{
   if(!e.target.closest('button') && !window.getSelection().toString()) launch(e.pageX,e.pageY,0,Math.floor(random()*3));
 });
 
-// Browsers may require a gesture before they allow audible playback.
-const audio = $('#player audio');
-const picker = $('#song');
-const statusLine = $('#track');
+// Start on load, or on the first gesture when audible autoplay is blocked.
+const audio = $('#soundtrack');
 const musicButton = $('#music');
-let sourceURL;
-let waiting = false;
 audio.volume = .38;
 
+function syncMusic() {
+  const playing = !audio.paused;
+  musicButton.classList.toggle('playing', playing);
+  musicButton.title = playing ? 'Tắt nhạc' : 'Phát nhạc';
+  musicButton.setAttribute('aria-label', musicButton.title);
+}
 function stopRetrying() {
-  waiting = false;
-  document.removeEventListener('click', retryPlayback, true);
-  document.removeEventListener('keydown', retryPlayback, true);
+  document.removeEventListener('click', retryMusic, true);
+  document.removeEventListener('keydown', retryMusic, true);
 }
-function retryPlayback(event) {
-  if (!waiting || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (event.target.closest?.('audio, #choose, #song')) return;
-  if (!audio.src) useDefault();
-  else playTrack();
+function retryMusic(event) {
+  if (musicButton.contains(event.target) || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (audio.paused) playMusic();
 }
-async function playTrack() {
-  const src = audio.src;
-  try {
-    await audio.play();
-  } catch (error) {
-    if (src !== audio.src || error.name === 'AbortError') return;
-    if (error.name === 'NotAllowedError') {
-      if (audio.paused) {
-        statusLine.textContent = 'Chạm để nghe nhạc.';
-        musicButton.classList.add('blocked');
-      }
-    } else {
-      showAudioError();
-    }
-  }
-}
-function showAudioError() {
-  stopRetrying();
-  musicButton.classList.remove('playing');
-  statusLine.textContent = 'Không phát được nhạc. Hãy chọn tệp MP3 hoặc M4A.';
+function playMusic() {
+  audio.play().catch(syncMusic);
 }
 audio.onplaying = () => {
   stopRetrying();
-  musicButton.classList.remove('blocked');
-  musicButton.classList.add('playing');
-  statusLine.textContent = audio.dataset.title;
+  syncMusic();
 };
-audio.onpause = () => {
+audio.onpause = syncMusic;
+musicButton.onclick = () => {
   stopRetrying();
-  musicButton.classList.remove('playing');
+  if (audio.paused) playMusic();
+  else audio.pause();
+  syncMusic();
 };
-audio.onerror = showAudioError;
-$('#choose').onclick = () => picker.click();
-
-// Save only the chosen file in this browser, never upload it.
-const remember = $('#remember');
-const saved = $('#saved');
-let selected;
-function localTrack(mode, file) {
-  return new Promise((resolve,reject) => {
-    const request = indexedDB.open('tet-viet',1);
-    request.onupgradeneeded = () => request.result.createObjectStore('music');
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => {
-      const db = request.result;
-      const tx = db.transaction('music',mode==='read'?'readonly':'readwrite');
-      const store = tx.objectStore('music');
-      const op = mode==='read' ? store.get('track') :
-        mode==='save' ? store.put(file,'track') : store.delete('track');
-      tx.oncomplete = () => resolve(op.result);
-      tx.onabort = () => reject(tx.error);
-      db.close();
-    };
-  });
-}
-async function updateSaved() {
-  try {
-    if (remember.checked && selected) {
-      await localTrack('save',selected);
-      saved.textContent = 'Đã lưu trên máy để tự phát lần sau.';
-    } else {
-      await localTrack('remove');
-      saved.textContent = '';
-    }
-  } catch {
-    saved.textContent = 'Không thể cập nhật bộ nhớ nhạc của trình duyệt.';
-  }
-}
-function startFile(file) {
-  selected = file;
-  if (sourceURL) URL.revokeObjectURL(sourceURL);
-  sourceURL = URL.createObjectURL(file);
-  audio.src = sourceURL;
-  $('#resetMusic').hidden = false;
-  statusLine.textContent = audio.dataset.title = file.name;
-  $('#choose').textContent = 'Đổi nhạc';
-  playTrack();
-}
-picker.onchange = () => {
-  const file = picker.files[0];
-  if (!file) return;
-  stopRetrying();
-  picker.value = '';
-  startFile(file);
-  updateSaved();
-};
-remember.onchange = updateSaved;
-function useDefault() {
-  if (sourceURL) URL.revokeObjectURL(sourceURL);
-  sourceURL = null;
-  selected = null;
-  $('#resetMusic').hidden = true;
-  audio.src = audio.dataset.default;
-  statusLine.textContent = audio.dataset.title = 'Nhạc Tết Đinh Mùi';
-  playTrack();
-}
-$('#resetMusic').onclick = () => {
-  useDefault();
-  updateSaved();
-};
-
-// Start even when private browsing prevents reading saved preferences.
-waiting = true;
-document.addEventListener('click', retryPlayback, true);
-document.addEventListener('keydown', retryPlayback, true);
-Promise.race([
-  localTrack('read').catch(() => null),
-  new Promise(resolve => setTimeout(resolve, 400))
-]).then(file => {
-  if (selected || audio.src) return;
-  if (file && remember.checked) startFile(file);
-  else useDefault();
-});
+document.addEventListener('click', retryMusic, true);
+document.addEventListener('keydown', retryMusic, true);
+playMusic();
