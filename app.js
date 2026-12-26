@@ -43,6 +43,7 @@ function draw() {
   modal.classList.remove("reveal");
   void modal.offsetWidth;
   modal.classList.add("reveal");
+  celebrateFortune();
 }
 $('#draw').onclick = $('#again').onclick = draw;
 $('#close').onclick = () => modal.close();
@@ -82,11 +83,28 @@ const lights = ['#ffbe39','#ff5234','#ff9cce','#80e7ff','#ffe596'].map(color => 
 function shine(c,x,y,r,tint=0){
   c.drawImage(lights[tint],x-r,y-r,2*r,2*r);
 }
-let w,h;
+let w,h,halo;
+const compact = matchMedia('(max-aspect-ratio:1/1),(max-width:760px)');
 function resize(){
   const scale = Math.min(1.5,devicePixelRatio);
   w = sky.canvas.clientWidth;
   h = sky.canvas.clientHeight;
+  // Align the light trails with the sun in the different background crops.
+  const scene = $('.scene');
+  let width=w, height=h, center=false;
+  if(compact.matches || matchMedia('(min-aspect-ratio:19/10)').matches){
+    height=scene.offsetHeight;
+    width=height*1.6;
+  }else if(matchMedia('(max-aspect-ratio:13/10)').matches){
+    width=w*1.08;
+    height=width/1.6;
+    center=true;
+  }
+  halo={
+    x:center ? .697*w : w-.303*width,
+    y:scene.offsetTop+(scene.offsetHeight-height)/2+.372*height,
+    rx:width*.232,ry:height*.371
+  };
   for (const context of [sky,show]){
     context.canvas.width = w*scale;
     context.canvas.height = h*scale;
@@ -101,6 +119,96 @@ const dust = Array.from({length:115},()=>({
   x:random(),y:random(),size:random(),phase:random()*tau
 }));
 const trail = [];
+const pollen=Array.from({length:125},()=>({
+  age:random(),offset:random()-.5,frequency:3+random()*5
+}));
+
+function goldTrail(t,angle,length){
+  const {x,y,rx,ry}=halo;
+  sky.save();
+  sky.translate(x,y);
+  const r=Math.min(1,rx/260);
+  const hx=Math.cos(angle)*rx, hy=Math.sin(angle)*ry;
+  for(let i=0;i<48;i++){
+    const u=i/48;
+    sky.globalAlpha=.92*(1-u)**2;
+    sky.beginPath();
+    sky.ellipse(0,0,rx,ry,0,angle-(u+1/48)*length,angle-u*length+.001);
+    sky.strokeStyle='#ffda67';
+    sky.lineWidth=r*(3-u*2);
+    sky.stroke();
+  }
+  for(const p of pollen){
+    const u=(p.age+t*.53)%1;
+    const a=angle-u*length;
+    const d=(6+u*60)*p.offset*r;
+    sky.globalAlpha=(1-u)*(.63+.36*Math.sin(t*p.frequency+p.age*40));
+    shine(sky,(rx+d)*Math.cos(a),(ry+d)*Math.sin(a),r*(4+9*p.age),4);
+  }
+  sky.globalAlpha=.95;
+  shine(sky,hx,hy,50*r,0);
+  sky.translate(hx,hy);
+  sky.rotate(angle*.5);
+  sky.scale(r,r);
+  sky.fillStyle='#fffdd2';
+  sky.beginPath();
+  sky.moveTo(0,-23);
+  for(let i=0;i<4;i++){
+    sky.quadraticCurveTo(1,-1,23,0);
+    sky.rotate(Math.PI/2);
+  }
+  sky.fill();
+  sky.restore();
+}
+
+function blossom(t,i){
+  const speed=8+i%5;
+  const u=(t/speed+i*.618)%1;
+  const size=(compact.matches? .72 : 1)*(9+i%4*3);
+  let x=w*((i*.382+.09)%1)+Math.sin(t*.95+i*2)*38;
+  const y=u*(h+70)-35;
+  // Leave the countdown unobstructed.
+  const edge=(i%2? (compact.matches?w:w*.465)-22:20)+Math.sin(t+i)*16;
+  const blend=compact.matches ? Math.max(0,Math.min(1,(y-halo.y+halo.ry)/160)) : (i<5?0:1);
+  x=edge+(x-edge)*blend;
+  sky.save();
+  sky.globalCompositeOperation='source-over';
+  sky.translate(x,y);
+  sky.rotate(t*.8+i);
+  sky.scale(size*(.65+.35*Math.sin(t*2+i)),size);
+  sky.globalAlpha=.75+.23*Math.sin(t+i);
+  sky.fillStyle=i%3?'#ffc33b':'#ffe6a1';
+  for(let j=0;j<5;j++){
+    sky.beginPath();
+    sky.ellipse(0,-.55,.39,.51,0,0,tau);
+    sky.fill();
+    sky.rotate(tau/5);
+  }
+  sky.fillStyle='#cf4510';
+  sky.beginPath();
+  sky.arc(0,0,.22,0,tau);
+  sky.fill();
+  sky.restore();
+}
+
+function celebrateFortune(){
+  modal.querySelectorAll('.confetti').forEach(piece=>piece.remove());
+  if(reduced.matches) return;
+  for(let i=0;i<38;i++){
+    const piece=document.createElement('span');
+    piece.className='confetti';
+    const x=(random()-.5)*420;
+    const y=140+random()*250;
+    piece.style.background=['#ffdb56','#e94a25','#fff4b2'][i%3];
+    modal.append(piece);
+    const motion=piece.animate([
+      {transform:'translate(0,0) scale(0)',opacity:0},
+      {transform:'translate('+x*.75+'px,-'+y+'px) rotate(240deg)',opacity:1,offset:.4},
+      {transform:'translate('+x+'px,60px) rotate(620deg)',opacity:0}
+    ],{duration:1100+random()*550,delay:160+random()*180,easing:'ease-out',fill:'both'});
+    motion.onfinish=()=>piece.remove();
+  }
+}
 let lastMove = 0;
 window.addEventListener('pointermove',e=>{
   if(reduced.matches || e.pointerType!=='mouse' || modal.open || e.timeStamp-lastMove<18) return;
@@ -115,6 +223,10 @@ function ambient(now){
   previous=now;
   const t=now/1000;
   sky.clearRect(0,0,w,h);
+  goldTrail(t,t*.78-2.8,1.8);
+  goldTrail(t,t*.78+.34,1.15);
+  for(let i=0;i<(compact.matches?7:11);i++) blossom(t,i);
+  autoFireworks(now);
   dust.forEach(({x,y,size,phase},i)=>{
     if(w<600 && i>65) return;
     const wave=Math.sin(t*1.4+phase);
@@ -147,31 +259,53 @@ function toggleMotion(){
   cancelAnimationFrame(ambientFrame);
   sky.clearRect(0,0,w,h);
   trail.length=0;
+  backgroundShells.length=0;
+  nextLaunch=0;
   if(!reduced.matches) ambientFrame=requestAnimationFrame(ambient);
 }
-toggleMotion();
-reduced.addEventListener('change',toggleMotion);
-
 // Each shell follows a timed ascent, then its sparks slow down under drag.
 let shells=[],frame=0;
-function launch(x,y,delay=0,kind=0){
-  const radius=Math.min(w*.36,h*.29)*(random()*.34+.75);
-  const tint=Math.floor(random()*lights.length);
+let backgroundShells=[],nextLaunch=0,launchIndex=0;
+function autoFireworks(now){
+  if(modal.open || shells.length) return;
+  if(now>=nextLaunch){
+    const spots=compact.matches
+      ? [[.9,.17],[.12,.58],[.09,.16],[.88,.68]]
+      : [[.41,.15],[.1,.8],[.93,.39],[.055,.3],[.51,.76]];
+    const [x,y]=spots[launchIndex%spots.length];
+    launch(x*w,y*h,0,launchIndex%3,true);
+    nextLaunch=now+(launchIndex===0?650:1850+random()*700);
+    launchIndex++;
+  }
+  backgroundShells=backgroundShells.filter(s=>now-s.t<2050);
+  sky.save();
+  paintShells(sky,backgroundShells,now);
+  sky.restore();
+}
+function launch(x,y,delay=0,kind=0,automatic=false){
+  const radius=automatic ? Math.min(w*.23,h*.17) : Math.min(w*.36,h*.29)*(random()*.34+.75);
+  const tint=automatic ? [0,1,4][kind] : Math.floor(random()*lights.length);
   const sparks=Array.from({length:w<600?68:108},(_,i)=>{
     const a=i*2.39996;
     const speed=kind===1?1:Math.sqrt(random());
     return {vx:Math.cos(a)*speed*radius,vy:Math.sin(a)*speed*radius,
       life:1.15+random()*.85,color:i%4?tint:4,phase:random()*tau};
   });
-  const flight=reduced.matches?0:650;
-  shells.push({x,y,sparks,t:performance.now()+delay+flight,flight,kind});
+  const flight=reduced.matches?0:automatic?510:650;
+  const shell={x,y,sparks,t:performance.now()+delay+flight,flight,kind};
+  if(automatic) return backgroundShells.push(shell);
+  shells.push(shell);
   if(shells.length>10) shells.shift();
   if(!frame) frame=requestAnimationFrame(paint);
 }
 function paint(now){
   show.clearRect(0,0,w,h);
   shells=shells.filter(s=>now-s.t<(reduced.matches?420:2100));
-  for (const {x,y,sparks,t,flight,kind} of shells){
+  paintShells(show,shells,now);
+  frame=shells.length?requestAnimationFrame(paint):0;
+}
+function paintShells(show,active,now){
+  for (const {x,y,sparks,t,flight,kind} of active){
     const elapsed=(now-t)/1000;
     if(elapsed<0){
       if(now<t-flight || !flight) continue;
@@ -204,8 +338,9 @@ function paint(now){
       show.stroke();
     }
   }
-  frame=shells.length?requestAnimationFrame(paint):0;
 }
+toggleMotion();
+reduced.addEventListener('change',toggleMotion);
 $('#fireworks').onclick=()=>{
   if(reduced.matches) return launch(w*.5,h*.25);
   [[.25,.26],[.75,.32],[.49,.18],[.12,.41],[.84,.2],[.36,.3],[.6,.34],[.22,.17],[.76,.22]]

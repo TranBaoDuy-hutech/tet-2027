@@ -6,9 +6,9 @@
 <title>Tết Việt • Đinh Mùi 2027</title>
 <meta name="description" content="Đếm ngược đến giao thừa Đinh Mùi, hái lộc và gửi lời chúc Tết đến người thân.">
 <meta name="theme-color" content="#600305">
-<link rel="stylesheet" href="./style.css?v=music2">
+<link rel="stylesheet" href="./style.css?v=xuan2">
 <link rel="preload" as="image" href="./dinh-mui.png">
-<script defer src="./app.js?v=music3"></script>
+<script defer src="./app.js?v=xuan2"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -19,6 +19,8 @@
 </defs></svg>
 <div class="page">
 <div class="scene" role="img" aria-label="Dê vàng Đinh Mùi giữa mây son và hoa mai"></div>
+<div class="burst b1" aria-hidden="true"></div>
+<div class="burst b2" aria-hidden="true"></div>
 <canvas id="sky" aria-hidden="true"></canvas>
 <header>
 <div class="brand"><svg viewBox="-30 -30 60 60"><use href="#mai"/></svg>Tết Việt</div>
@@ -37,7 +39,25 @@
 <main>
 <section>
 <div class="year">Xuân Đinh Mùi</div>
-<h1>Tết <span>2027</span></h1>
+<h1 aria-label="Tết 2027">
+<svg class="brush" viewBox="0 0 260 200" aria-hidden="true">
+<defs>
+<linearGradient id="ink" x2=".32" y2="1">
+<stop stop-color="#ffbf43"/><stop offset=".33" stop-color="#fff7c8"/>
+<stop offset=".66" stop-color="#ffdb79"/><stop offset="1" stop-color="#fca233"/>
+</linearGradient>
+</defs>
+<g fill="url(#ink)">
+<path d="M9 80Q0 70 19 57C45 40 119 30 161 35L175 44L164 45L170 48Q121 49 86 60Q37 70 15 86L19 79ZM15 88Q33 73 72 66Q33 78 15 88"/>
+<path d="M94 53L121 52C109 65 72 130 68 158Q65 172 84 165Q65 189 47 174C30 157 76 77 94 53M44 155Q51 117 83 76Q52 124 44 155"/>
+<path fill-rule="evenodd" d="M119 136C110 165 163 136 187 110C173 136 128 174 104 156C78 137 130 78 158 90C178 98 149 126 119 136ZM122 128Q148 113 149 100Q136 103 122 128Z"/>
+<path d="M126 87Q139 65 161 56L174 63L185 81L158 71ZM167 49Q191 18 206 12L218 21Q209 32 167 49"/>
+<path d="M213 61Q225 56 234 67C207 100 170 172 227 132C201 166 169 166 170 141Q173 119 213 61M168 101L180 88Q225 78 258 81L247 87L251 89Q220 89 168 101"/>
+<path d="M62 190Q139 153 249 167L232 170L239 172Q149 167 62 190M122 182Q167 172 205 175Q163 175 122 182"/>
+</g>
+</svg>
+<span>2027</span>
+</h1>
 <p id="caption">Đếm ngược đến giao thừa</p>
 <div class="clock" role="timer">
 <div><b>00</b>Ngày</div><i>:</i><div><b>00</b>Giờ</div><i>:</i><div><b>00</b>Phút</div><i>:</i><div><b>00</b>Giây</div>
@@ -46,6 +66,7 @@
 </section>
 
 </main>
+<footer><span>Phát triển bởi <strong>Trần Bảo Duy</strong></span></footer>
 <canvas id="show" aria-hidden="true"></canvas>
 </div>
 <dialog aria-labelledby="fortune">
