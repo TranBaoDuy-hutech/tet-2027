@@ -215,29 +215,114 @@ $('.page').addEventListener('click',e=>{
   if(!e.target.closest('button') && !window.getSelection().toString()) launch(e.pageX,e.pageY,0,Math.floor(random()*3));
 });
 
-
-// Playback stays local to this tab. No files are uploaded.
+// Browsers may require a gesture before they allow audible playback.
 const audio = $('#player audio');
 const picker = $('#song');
+const statusLine = $('#track');
+const musicButton = $('#music');
 let sourceURL;
+let waiting = false;
+audio.volume = .38;
+
+function stopRetrying() {
+  waiting = false;
+  document.removeEventListener('click', retryPlayback, true);
+  document.removeEventListener('keydown', retryPlayback, true);
+}
+function retryPlayback(event) {
+  if (!waiting || !audio.src || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.target.closest?.('audio, #choose, #song')) return;
+  playTrack();
+}
+async function playTrack() {
+  const src = audio.src;
+  try {
+    await audio.play();
+  } catch (error) {
+    if (src !== audio.src || error.name === 'AbortError') return;
+    if (error.name === 'NotAllowedError') {
+      if (audio.paused) statusLine.textContent = 'Nhấn phát để nghe nhạc.';
+    } else {
+      showAudioError();
+    }
+  }
+}
+function showAudioError() {
+  stopRetrying();
+  musicButton.classList.remove('playing');
+  statusLine.textContent = 'Không phát được nhạc. Hãy chọn tệp MP3 hoặc M4A.';
+}
+audio.onplaying = () => {
+  stopRetrying();
+  musicButton.classList.add('playing');
+  statusLine.textContent = audio.dataset.title;
+};
+audio.onpause = () => {
+  stopRetrying();
+  musicButton.classList.remove('playing');
+};
+audio.onerror = showAudioError;
 $('#choose').onclick = () => picker.click();
-picker.onchange = async () => {
-  const file = picker.files[0];
-  if (!file) return;
-  picker.value = '';
-  audio.pause();
+
+// Save only the chosen file in this browser, never upload it.
+const remember = $('#remember');
+const saved = $('#saved');
+let selected;
+function localTrack(mode, file) {
+  return new Promise((resolve,reject) => {
+    const request = indexedDB.open('tet-viet',1);
+    request.onupgradeneeded = () => request.result.createObjectStore('music');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('music',mode==='read'?'readonly':'readwrite');
+      const store = tx.objectStore('music');
+      const op = mode==='read' ? store.get('track') :
+        mode==='save' ? store.put(file,'track') : store.delete('track');
+      tx.oncomplete = () => resolve(op.result);
+      tx.onabort = () => reject(tx.error);
+      db.close();
+    };
+  });
+}
+async function updateSaved() {
+  try {
+    if (remember.checked && selected) {
+      await localTrack('save',selected);
+      saved.textContent = 'Đã lưu trên máy để tự phát lần sau.';
+    } else {
+      await localTrack('remove');
+      saved.textContent = '';
+    }
+  } catch {
+    saved.textContent = 'Không thể cập nhật bộ nhớ nhạc của trình duyệt.';
+  }
+}
+function startFile(file) {
+  selected = file;
   if (sourceURL) URL.revokeObjectURL(sourceURL);
   sourceURL = URL.createObjectURL(file);
   audio.src = sourceURL;
   audio.hidden = false;
-  $('#track').textContent = file.name;
-  $('#choose').textContent = 'Đổi tệp nhạc';
-  try {
-    await audio.play();
-  } catch (error) {
-    if (error.name === 'NotAllowedError') $('#track').textContent = 'Nhấn phát để nghe nhạc.';
-    else if (error.name !== 'AbortError') $('#track').textContent = 'Không phát được tệp này. Hãy thử tệp MP3 hoặc M4A.';
-  }
+  statusLine.textContent = audio.dataset.title = file.name;
+  $('#choose').textContent = 'Đổi nhạc';
+  playTrack();
+}
+picker.onchange = () => {
+  const file = picker.files[0];
+  if (!file) return;
+  stopRetrying();
+  picker.value = '';
+  startFile(file);
+  updateSaved();
 };
-audio.onplaying = () => $('#music').classList.add('playing');
-audio.onpause = audio.onerror = () => $('#music').classList.remove('playing');
+remember.onchange = updateSaved;
+localTrack('read').then(file => {
+  if (!file || selected || !remember.checked) return;
+  waiting = true;
+  document.addEventListener('click', retryPlayback, true);
+  document.addEventListener('keydown', retryPlayback, true);
+  startFile(file);
+}).catch(() => {
+  saved.textContent = 'Không đọc được nhạc đã lưu. Bạn vẫn có thể chọn tệp.';
+});

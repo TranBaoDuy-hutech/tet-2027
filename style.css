@@ -109,3 +109,7 @@ dialog p{font-size:17px}
 @media(max-width:365px){
 #fireworks{font-size:12px;padding:9px}#fireworks svg{display:none}.brand{font-size:19px}
 }
+#player audio[hidden]{display:none}
+.remember{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+#remember{accent-color:#ffcf76}
+#saved{font-size:13px;color:#ffda94;margin:6px 0 14px}
