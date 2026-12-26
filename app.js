@@ -228,6 +228,7 @@ function syncMusic() {
 }
 function stopRetrying() {
   document.removeEventListener('click', retryMusic, true);
+  document.removeEventListener('touchend', retryMusic, true);
   document.removeEventListener('keydown', retryMusic, true);
 }
 function retryMusic(event) {
@@ -244,10 +245,16 @@ audio.onplaying = () => {
 audio.onpause = syncMusic;
 musicButton.onclick = () => {
   stopRetrying();
+  audio.autoplay = false;
   if (audio.paused) playMusic();
   else audio.pause();
   syncMusic();
 };
-document.addEventListener('click', retryMusic, true);
-document.addEventListener('keydown', retryMusic, true);
-playMusic();
+if (audio.paused) {
+  document.addEventListener('click', retryMusic, true);
+  document.addEventListener('touchend', retryMusic, {capture:true, passive:true});
+  document.addEventListener('keydown', retryMusic, true);
+  playMusic();
+} else {
+  syncMusic();
+}
