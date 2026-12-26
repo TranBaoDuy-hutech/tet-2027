@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 180" preserveAspectRatio="none">
+<defs><pattern id="waves" width="60" height="32" patternUnits="userSpaceOnUse"><path stroke="#ffb251" opacity=".24" fill="none" d="M0 0Q30 0 30 32Q30 0 60 0M0 6Q24 6 24 32M60 6Q36 6 36 32M0 12Q18 12 18 32M60 12Q42 12 42 32"/></pattern>
+<path id="h" d="M0 32Q118 53 232 120T620 122T1020 137Q1220 196 1440 12V180H0Z"/></defs>
+<path fill="#820918" stroke="#e67636" d="M0 92Q210 30 440 127T940 130T1440 99V180H0Z"/>
+<use href="#h" fill="#970d18" stroke="#ffc05b"/><use href="#h" fill="url(#waves)"/></svg>

@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+body{margin:0;background:#920c18;color:#ffedc1;font:16px Arial,sans-serif}
+.page{min-height:100svh;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 64% 45%,#e44122 0%,#bd191b 48%,#880717 100%);display:flex;flex-direction:column}
+.page:after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.32' d='M0 0h160v160H0z'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+header,main{width:min(88%,1500px);margin:auto;display:flex;align-items:center;position:relative}
+header{justify-content:space-between;padding:28px 0;margin-block:0;z-index:2}
+.brand,button{display:flex;align-items:center;gap:10px}
+.brand{font:bold 28px 'Times New Roman',serif}
+.brand svg{width:38px;fill:#ffd478}
+button{border:1px solid #ffdf927d;border-radius:40px;background:transparent;color:inherit;padding:12px 21px;cursor:pointer;font:600 15px Arial;transition:.2s}
+button:hover{background:#ffffff19;transform:translateY(-2px)}
+button svg{width:21px}
+main{flex:1;padding:45px 0 125px}
+section{position:relative;z-index:1;text-align:center;width:48%}
+.year{display:flex;align-items:center;justify-content:center;gap:16px;text-transform:uppercase;font:bold clamp(14px,1.25vw,22px) Arial;letter-spacing:.24em;color:#ffdb83}
+.year:before,.year:after{content:"";width:12%;height:1px;background:linear-gradient(90deg,transparent,#ffda7a)}
+.year:after{transform:rotate(180deg)}
+h1{font:italic bold min(10.6vw,180px)/1.15 'Times New Roman',serif;letter-spacing:-.065em;margin:.11em 0 .17em;white-space:nowrap;color:#fff1c6;text-shadow:0 5px 0 #8e10134d}
+h1 span{font-style:normal;font-size:.84em;color:#ffd477;letter-spacing:-.055em}
+p{font-size:clamp(16px,1.4vw,23px);margin:0;line-height:1.6}
+.clock{display:flex;justify-content:space-between;align-items:start;width:78%;margin:1.4em auto 2.4em;font-size:clamp(11px,.9vw,16px);letter-spacing:.15em;text-transform:uppercase}
+.clock div{width:21%}
+b,i{display:block;letter-spacing:0;font:normal min(4.7vw,82px)/1.12 'Times New Roman';margin-bottom:7px}
+i{color:#ffa956;font-size:min(3.3vw,58px);margin-top:.13em}
+#draw,#copy{margin:auto;color:#891115;background:linear-gradient(#ffe9a0,#ffc458);box-shadow:inset 0 0 0 2px #ffe097,0 6px 18px #6b00063d;padding:16px 28px;font-size:17px}
+#draw:hover,#copy:hover{filter:brightness(1.1)}
+#draw svg{fill:#a81717;width:24px}
+#draw span{font-size:23px;line-height:1;margin-left:12px}
+.art{position:absolute;width:65%;right:-7%;top:48%;transform:translateY(-50%);pointer-events:none}
+.hills{position:absolute;bottom:-1px;width:100%;height:17%;background:url('./hills.svg') center bottom/100% 100% no-repeat;z-index:-1}
+canvas,#petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#petals{overflow:hidden;z-index:0}
+#petals span{position:absolute;top:-20px;background:#ffd36e;border-radius:80% 10%;animation:fall linear infinite}
+@keyframes fall{to{top:105%;transform:translateX(-7vw) rotate(650deg)}}
+dialog{background:#970f18;border:1px solid #ffce71;color:inherit;text-align:center;border-radius:24px;width:min(90%,420px);padding:44px 28px 30px}
+dialog::backdrop{background:#31010abf;backdrop-filter:blur(5px)}
+dialog>svg{width:58px;fill:#ffd878;margin-bottom:16px}
+dialog .year{font-size:13px}
+h2{font:italic bold 40px 'Times New Roman';margin:20px 0 14px}
+dialog p{font-size:18px;margin-bottom:26px}
+#close,#again{border:none;margin:auto}
+#close{position:absolute;right:0;top:0;font-size:26px}
+#again{margin-top:10px}
+@media(max-width:760px){
+header{padding:18px 0}.brand{font-size:22px;gap:6px}.brand svg{width:30px}
+#fireworks{font-size:13px;padding:9px 13px;gap:6px}
+main{flex-direction:column;width:100%;padding:30px 0 0;justify-content:center}
+section{width:min(100%,480px)}h1{font-size:min(22vw,106px)}
+.clock{margin:12px auto 22px;width:76%}b{font-size:min(11vw,56px)}i{font-size:8vw}
+#draw{padding:12px 20px;font-size:16px}
+.art{position:relative;width:min(109%,550px);right:auto;top:auto;transform:none;margin:-2% 0 -4%}
+.hills{height:11%}
+}
+@media(prefers-reduced-motion:reduce){#petals{display:none}button{transition:none}}
+
