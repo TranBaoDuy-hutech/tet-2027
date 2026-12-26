@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tết Việt • Đinh Mùi 2027</title>
 <meta name="description" content="Đếm ngược đến giao thừa Đinh Mùi, hái lộc và gửi lời chúc Tết đến người thân.">
-<meta name="theme-color" content="#a31019">
+<meta name="theme-color" content="#600305">
 <link rel="stylesheet" href="./style.css">
+<link rel="preload" as="image" href="./dinh-mui.png">
 <script defer src="./app.js"></script>
 </head>
 <body>
@@ -17,10 +18,26 @@
 <g id="fire" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.6"><path d="M12 1v6m0 10v4M2 11h5m10 0h5M5 4l3 3m8 8 3 3m0-14-3 3m-8 8-3 3"/><circle cx="12" cy="11" r="1"/></g>
 </defs></svg>
 <div class="page">
+<div class="scene" role="img" aria-label="Dê vàng Đinh Mùi giữa mây son và hoa mai"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
 <header>
 <div class="brand"><svg viewBox="-30 -30 60 60"><use href="#mai"/></svg>Tết Việt</div>
+<div class="tools">
+<button id="music" popovertarget="player" aria-label="Nhạc Tết" title="Nhạc Tết">
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 5v10.4a4 3.3 0 1 0 2 2.8V9l9-2v6.4a4 3.3 0 1 0 2 2.8V2z"/></svg>
+</button>
 <button id="fireworks"><svg viewBox="0 0 24 24"><use href="#fire"/></svg> Bắn pháo hoa</button>
+</div>
 </header>
+<aside id="player" popover>
+<strong>Nhạc Tết</strong>
+<button id="dismiss" popovertarget="player" popovertargetaction="hide" aria-label="Đóng trình phát">×</button>
+<p id="track" role="status">Chọn tệp trên máy để phát nhạc nền.</p>
+<audio loop controls hidden></audio>
+<input id="song" type="file" accept="audio/*,video/mp4,.m4a,.mp3" hidden>
+<button id="choose">Chọn tệp nhạc</button>
+<a href="https://vt.tiktok.com/ZStREEXxs/" target="_blank" rel="noopener noreferrer">Mở trên TikTok ↗</a>
+</aside>
 <main>
 <section>
 <div class="year">Xuân Đinh Mùi</div>
@@ -29,20 +46,21 @@
 <div class="clock" role="timer">
 <div><b>00</b>Ngày</div><i>:</i><div><b>00</b>Giờ</div><i>:</i><div><b>00</b>Phút</div><i>:</i><div><b>00</b>Giây</div>
 </div>
-<button id="draw"><svg viewBox="-30 -30 60 60"><use href="#mai"/></svg>Hái lộc đầu năm <span>→</span></button>
+<button id="draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M4 6Q12 14 20 6"/><circle cx="12" cy="11" r="2.7" fill="#ffda85"/></svg>Hái lộc đầu năm <span>→</span></button>
 </section>
-<img class="art" src="./mui.svg" alt="Dê Đinh Mùi giữa mây vàng và hoa mai">
+
 </main>
-<div class="hills" aria-hidden="true"></div>
-<div id="petals" aria-hidden="true"></div>
-<canvas aria-hidden="true"></canvas>
+<canvas id="show" aria-hidden="true"></canvas>
 </div>
 <dialog aria-labelledby="fortune">
 <button id="close" aria-label="Đóng">×</button>
+<div class="letter" aria-live="polite">
 <svg viewBox="-30 -30 60 60"><use href="#mai"/></svg>
 <div class="year">Lộc Đinh Mùi</div>
 <h2 id="fortune"></h2>
 <p id="wish"></p>
+</div>
+<div class="pocket"><div class="seal"><svg viewBox="-30 -30 60 60"><use href="#mai"/></svg></div></div>
 <button id="copy">Sao chép lời chúc</button>
 <button id="again">Hái lộc khác</button>
 </dialog>

@@ -1,4 +1,5 @@
 const $ = selector => document.querySelector(selector);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const midnight = Date.parse('2027-02-06T00:00:00+07:00');
 const digits = document.querySelectorAll('.clock b');
 function tick() {
@@ -10,7 +11,12 @@ function tick() {
     return;
   }
   [Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60]
-    .forEach((v,i) => digits[i].textContent = String(v).padStart(2,'0'));
+    .forEach((v,i) => {
+      const next = String(v).padStart(2,'0');
+      if (digits[i].textContent === next) return;
+      digits[i].textContent = next;
+      if (!reduced.matches) digits[i].animate([{opacity:.45,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],260);
+    });
   setTimeout(tick, 1000 - Date.now()%1000);
 }
 tick();
@@ -34,6 +40,9 @@ function draw() {
   $('#wish').textContent = wishes[n][1];
   $('#copy').textContent = 'Sao chép lời chúc';
   if (!modal.open) modal.showModal();
+  modal.classList.remove("reveal");
+  void modal.offsetWidth;
+  modal.classList.add("reveal");
 }
 $('#draw').onclick = $('#again').onclick = draw;
 $('#close').onclick = () => modal.close();
@@ -52,49 +61,183 @@ $('#copy').onclick = async () => {
   }
 };
 
-for(let i=0;i<24;i++){
-  const petal = document.createElement('span');
-  const size = 4+Math.random()*9;
-  petal.style.cssText = 'left:'+Math.random()*110+'%;width:'+size+'px;height:'+size*.6+'px;opacity:'+
-    (.3+Math.random()*.6)+';animation-duration:'+(9+Math.random()*12)+'s;animation-delay:-'+Math.random()*20+'s';
-  $('#petals').append(petal);
+// Draw in CSS pixels. Cache the glow once for each spark colour.
+const sky = $('#sky').getContext('2d');
+const show = $('#show').getContext('2d');
+const random = Math.random;
+const tau = Math.PI*2;
+const lights = ['#ffbe39','#ff5234','#ff9cce','#80e7ff','#ffe596'].map(color => {
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 48;
+  const c = sprite.getContext('2d');
+  const glow = c.createRadialGradient(24,24,0,24,24,24);
+  glow.addColorStop(0,'white');
+  glow.addColorStop(.12,color);
+  glow.addColorStop(.33,color+'60');
+  glow.addColorStop(1,color+'00');
+  c.fillStyle = glow;
+  c.fillRect(0,0,48,48);
+  return sprite;
+});
+function shine(c,x,y,r,tint=0){
+  c.drawImage(lights[tint],x-r,y-r,2*r,2*r);
 }
-
-const canvas = $('canvas');
-const ctx = canvas.getContext('2d');
-let frame;
-$('#fireworks').onclick = () => {
-  cancelAnimationFrame(frame);
-  const w = canvas.width = canvas.clientWidth;
-  const h = canvas.height = canvas.clientHeight;
-  const start = performance.now();
-  const sparks = [];
-  for(let j=0;j<9;j++){
-    const x = w*(.1+.8*Math.random()), y = h*(.07+.56*Math.random());
-    for(let i=0;i<90;i++){
-      const a = i*Math.PI/45, speed = (.2+Math.random())*Math.min(w*.32,185);
-      sparks.push({x,y,dx:Math.cos(a)*speed,dy:Math.sin(a)*speed,delay:j*310,
-        color:['#fffadb','#ffcb42','#ff9676'][i%3]});
-    }
+let w,h;
+function resize(){
+  const scale = Math.min(1.5,devicePixelRatio);
+  w = sky.canvas.clientWidth;
+  h = sky.canvas.clientHeight;
+  for (const context of [sky,show]){
+    context.canvas.width = w*scale;
+    context.canvas.height = h*scale;
+    context.setTransform(scale,0,0,scale,0,0);
+    context.globalCompositeOperation = 'lighter';
   }
-  function paint(now){
-    ctx.clearRect(0,0,w,h);
-    ctx.globalCompositeOperation = 'lighter';
-    for(const s of sparks){
-      const t = (now-start-s.delay)/1400;
-      if(t<0 || t>1) continue;
-      ctx.globalAlpha = 1-t*t;
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for(const u of [Math.max(0,t-.044),t]){
-        const r = 1-(1-u)**3;
-        ctx.lineTo(s.x+s.dx*r,s.y+s.dy*r+110*u*u);
+}
+resize();
+new ResizeObserver(resize).observe($('.page'));
+
+const dust = Array.from({length:115},()=>({
+  x:random(),y:random(),size:random(),phase:random()*tau
+}));
+const trail = [];
+let lastMove = 0;
+window.addEventListener('pointermove',e=>{
+  if(reduced.matches || e.pointerType!=='mouse' || modal.open || e.timeStamp-lastMove<18) return;
+  lastMove=e.timeStamp;
+  trail.push({x:e.pageX,y:e.pageY,t:performance.now(),drift:random()-.5});
+});
+let ambientFrame,previous=0;
+function ambient(now){
+  if (reduced.matches) return;
+  ambientFrame=requestAnimationFrame(ambient);
+  if(now-previous<30) return;
+  previous=now;
+  const t=now/1000;
+  sky.clearRect(0,0,w,h);
+  dust.forEach(({x,y,size,phase},i)=>{
+    if(w<600 && i>65) return;
+    const wave=Math.sin(t*1.4+phase);
+    const px=x*w+wave*18;
+    if(i<14){
+      const py=((y+t*(.026+size*.045))%1)*(h+40)-20;
+      sky.save();
+      sky.translate(px+Math.sin(t+phase)*28,py);
+      sky.rotate(phase+t*.95);
+      sky.scale(.3+.7*Math.abs(wave),1);
+      sky.globalAlpha=.35+.45*size;
+      sky.fillStyle='#ffb22b';
+      sky.beginPath();
+      sky.ellipse(0,0,2+size*2,4+size*5,0,0,tau);
+      sky.fill();
+      sky.restore();
+    }else{
+      sky.globalAlpha=.36+.3*wave;
+      shine(sky,px,((y+1-t*.01)%1+1)%1*h,2+size*6);
+    }
+  });
+  while(trail.length && now-trail[0].t>550) trail.shift();
+  for(const p of trail){
+    const u=Math.max(0,(now-p.t)/550);
+    sky.globalAlpha=1-u;
+    shine(sky,p.x+u*p.drift*40,p.y+u*u*38,10-u*8,4);
+  }
+}
+function toggleMotion(){
+  cancelAnimationFrame(ambientFrame);
+  sky.clearRect(0,0,w,h);
+  trail.length=0;
+  if(!reduced.matches) ambientFrame=requestAnimationFrame(ambient);
+}
+toggleMotion();
+reduced.addEventListener('change',toggleMotion);
+
+// Each shell follows a timed ascent, then its sparks slow down under drag.
+let shells=[],frame=0;
+function launch(x,y,delay=0,kind=0){
+  const radius=Math.min(w*.36,h*.29)*(random()*.34+.75);
+  const tint=Math.floor(random()*lights.length);
+  const sparks=Array.from({length:w<600?68:108},(_,i)=>{
+    const a=i*2.39996;
+    const speed=kind===1?1:Math.sqrt(random());
+    return {vx:Math.cos(a)*speed*radius,vy:Math.sin(a)*speed*radius,
+      life:1.15+random()*.85,color:i%4?tint:4,phase:random()*tau};
+  });
+  const flight=reduced.matches?0:650;
+  shells.push({x,y,sparks,t:performance.now()+delay+flight,flight,kind});
+  if(shells.length>10) shells.shift();
+  if(!frame) frame=requestAnimationFrame(paint);
+}
+function paint(now){
+  show.clearRect(0,0,w,h);
+  shells=shells.filter(s=>now-s.t<(reduced.matches?420:2100));
+  for (const {x,y,sparks,t,flight,kind} of shells){
+    const elapsed=(now-t)/1000;
+    if(elapsed<0){
+      if(now<t-flight || !flight) continue;
+      for(let j=0;j<26;j++){
+        const u=(t-now)/flight+j*.009;
+        show.globalAlpha=(1-j/26)**2;
+        shine(show,x+u*28+Math.sin(u*16)*2,y+(h-y)*u**1.6,j?6:17);
       }
-      ctx.stroke();
+      continue;
     }
-    if(now-start<4000) frame = requestAnimationFrame(paint);
+    show.globalAlpha=Math.max(0,1-elapsed*4)*.72;
+    shine(show,x,y,115);
+    for(const s of sparks){
+      const age=elapsed/(reduced.matches ? .42 : s.life);
+      if(age>=1) continue;
+      const time=reduced.matches ? .42 : elapsed;
+      const drag=1-Math.exp(-time*2.6);
+      const gravity=kind===2?90:46;
+      const px=x+s.vx*drag,py=y+s.vy*drag+gravity*time*time;
+      show.globalAlpha=(1-age)*(.77+.23*Math.sin(s.phase+elapsed*26));
+      shine(show,px,py,8-age*4,s.color);
+      if(reduced.matches) continue;
+      const past=Math.max(0,time-.07);
+      const before=1-Math.exp(-past*2.6);
+      show.beginPath();
+      show.moveTo(px,py);
+      show.lineTo(x+s.vx*before,y+s.vy*before+gravity*past*past);
+      show.strokeStyle='#ffe5a2';
+      show.lineWidth=1.35-age;
+      show.stroke();
+    }
   }
-  frame = requestAnimationFrame(paint);
+  frame=shells.length?requestAnimationFrame(paint):0;
+}
+$('#fireworks').onclick=()=>{
+  if(reduced.matches) return launch(w*.5,h*.25);
+  [[.25,.26],[.75,.32],[.49,.18],[.12,.41],[.84,.2],[.36,.3],[.6,.34],[.22,.17],[.76,.22]]
+    .forEach(([x,y],i)=>launch(x*w,y*h,i*395,i%3));
 };
+$('.page').addEventListener('click',e=>{
+  if(!e.target.closest('button') && !window.getSelection().toString()) launch(e.pageX,e.pageY,0,Math.floor(random()*3));
+});
 
+
+// Playback stays local to this tab. No files are uploaded.
+const audio = $('#player audio');
+const picker = $('#song');
+let sourceURL;
+$('#choose').onclick = () => picker.click();
+picker.onchange = async () => {
+  const file = picker.files[0];
+  if (!file) return;
+  picker.value = '';
+  audio.pause();
+  if (sourceURL) URL.revokeObjectURL(sourceURL);
+  sourceURL = URL.createObjectURL(file);
+  audio.src = sourceURL;
+  audio.hidden = false;
+  $('#track').textContent = file.name;
+  $('#choose').textContent = 'Đổi tệp nhạc';
+  try {
+    await audio.play();
+  } catch (error) {
+    if (error.name === 'NotAllowedError') $('#track').textContent = 'Nhấn phát để nghe nhạc.';
+    else if (error.name !== 'AbortError') $('#track').textContent = 'Không phát được tệp này. Hãy thử tệp MP3 hoặc M4A.';
+  }
+};
+audio.onplaying = () => $('#music').classList.add('playing');
+audio.onpause = audio.onerror = () => $('#music').classList.remove('playing');
