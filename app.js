@@ -2,14 +2,18 @@ const $ = selector => document.querySelector(selector);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const midnight = Date.parse('2027-02-06T00:00:00+07:00');
 const digits = document.querySelectorAll('.clock b');
+let counting = false;
 function tick() {
   const t = Math.ceil((midnight - Date.now()) / 1000);
   if (t <= 0) {
     $('#caption').textContent = 'Chúc mừng năm mới Đinh Mùi!';
     $('.clock').style.display = 'none';
     $('#caption').style.marginBottom = '28px';
+    if (counting || Date.now()-midnight < 10000) celebrateMidnight();
+    counting = false;
     return;
   }
+  counting = true;
   [Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60]
     .forEach((v,i) => {
       const next = String(v).padStart(2,'0');
@@ -19,7 +23,6 @@ function tick() {
     });
   setTimeout(tick, 1000 - Date.now()%1000);
 }
-tick();
 
 const wishes = [
   ['Bình an','Chúc bạn một năm lòng nhẹ như mây, đi xa có người mong, trở về có người đợi.'],
@@ -28,8 +31,20 @@ const wishes = [
   ['Như ý','Chúc bạn đủ can đảm để bắt đầu điều mình ấp ủ và đủ bền lòng để thấy ngày đơm hoa.'],
   ['Sức khỏe','Chúc bạn sáng dậy đầy năng lượng, tối ngủ thật ngon, cả năm khỏe mạnh và yêu đời.'],
   ['Duyên lành','Chúc bạn đi đâu cũng gặp người tử tế, đến đâu cũng có bạn hiền.'],
-  ['May mắn','Chúc bạn năm mới gặp nhiều bất ngờ dễ thương, mở cửa đón xuân, mở lòng đón hỷ.']
+  ['May mắn','Chúc bạn năm mới gặp nhiều bất ngờ dễ thương, mở cửa đón xuân, mở lòng đón hỷ.'],
+  ['Khởi sắc','Mong công việc của bạn có thêm những khởi đầu thú vị, mỗi tháng lại có một tin vui để kể.'],
+  ['Hạnh phúc','Chúc hai người luôn dành cho nhau những buổi hẹn thật vui, cả trong những ngày bận rộn nhất.'],
+  ['Đỗ đạt','Chúc bạn học đâu nhớ đó, vào phòng thi thật bình tĩnh, ra về với nụ cười thật tươi.'],
+  ['An khang','Kính chúc ông bà năm mới mạnh khỏe, mỗi mùa xuân lại cùng con cháu chụp thêm một tấm hình.'],
+  ['Yêu thương','Chúc ba mẹ luôn khỏe, ít lo toan và có thêm thời gian làm những điều mình thích.'],
+  ['Hội ngộ','Mong năm nay những cuộc hẹn còn dang dở đều thành những bữa gặp mặt rộn tiếng cười.'],
+  ['Tự tại','Mong bạn có những sớm mai thong thả, đủ thời gian uống hết tách trà khi còn ấm.'],
+  ['Vững vàng','Chúc bạn vững tay lái qua những khúc quanh, phía trước luôn có con đường mình muốn đi.'],
+  ['Thảnh thơi','Chúc năm nay lịch có thêm ngày nghỉ, căn bếp có thêm món ngon và những chuyến đi có thêm bạn đồng hành.'],
+  ['Bội thu','Chúc những hạt giống bạn âm thầm gieo suốt năm qua mùa này đã kịp trổ hoa, kết trái.'],
+  ['Cát tường','Chúc gia đình bạn đón xuân ấm áp, trong nhà hòa thuận, ngoài ngõ rộn ràng tin vui.']
 ];
+const luckyAmounts = [2027, 16888, 68686, 88888, 168000, 202700, 686868, 999999];
 let last = -1;
 const modal = $('dialog');
 function draw() {
@@ -37,6 +52,7 @@ function draw() {
   do { n = Math.floor(Math.random()*wishes.length); } while(n === last);
   last = n;
   $('#fortune').textContent = wishes[n][0];
+  $('#amount').textContent = luckyAmounts[Math.floor(Math.random()*luckyAmounts.length)].toLocaleString('vi-VN')+' ₫';
   $('#wish').textContent = wishes[n][1];
   $('#copy').textContent = 'Sao chép lời chúc';
   if (!modal.open) modal.showModal();
@@ -84,9 +100,10 @@ function shine(c,x,y,r,tint=0){
   c.drawImage(lights[tint],x-r,y-r,2*r,2*r);
 }
 let w,h,halo;
-const compact = matchMedia('(max-aspect-ratio:1/1),(max-width:760px)');
+const compact = matchMedia('(max-aspect-ratio:1/1),(max-width:599px)');
+const lightMode = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4 || navigator.connection?.saveData;
 function resize(){
-  const scale = Math.min(1.5,devicePixelRatio);
+  const scale = Math.min(lightMode ? 1 : 1.5, devicePixelRatio);
   w = sky.canvas.clientWidth;
   h = sky.canvas.clientHeight;
   // Align the light trails with the sun in the different background crops.
@@ -119,7 +136,7 @@ const dust = Array.from({length:115},()=>({
   x:random(),y:random(),size:random(),phase:random()*tau
 }));
 const trail = [];
-const pollen=Array.from({length:125},()=>({
+const pollen=Array.from({length:lightMode?42:95},()=>({
   age:random(),offset:random()-.5,frequency:3+random()*5
 }));
 
@@ -219,7 +236,7 @@ let ambientFrame,previous=0;
 function ambient(now){
   if (reduced.matches) return;
   ambientFrame=requestAnimationFrame(ambient);
-  if(now-previous<30) return;
+  if(now-previous<(lightMode?48:30) || document.querySelector('dialog[open]') || $('.page').inert) return;
   previous=now;
   const t=now/1000;
   sky.clearRect(0,0,w,h);
@@ -267,7 +284,7 @@ function toggleMotion(){
 let shells=[],frame=0;
 let backgroundShells=[],nextLaunch=0,launchIndex=0;
 function autoFireworks(now){
-  if(modal.open || shells.length) return;
+  if(document.querySelector("dialog[open]") || document.querySelector(".page").inert || shells.length) return;
   if(now>=nextLaunch){
     const spots=compact.matches
       ? [[.9,.17],[.12,.58],[.09,.16],[.88,.68]]
@@ -285,7 +302,7 @@ function autoFireworks(now){
 function launch(x,y,delay=0,kind=0,automatic=false){
   const radius=automatic ? Math.min(w*.23,h*.17) : Math.min(w*.36,h*.29)*(random()*.34+.75);
   const tint=automatic ? [0,1,4][kind] : Math.floor(random()*lights.length);
-  const sparks=Array.from({length:w<600?68:108},(_,i)=>{
+  const sparks=Array.from({length:lightMode?45:w<600?68:108},(_,i)=>{
     const a=i*2.39996;
     const speed=kind===1?1:Math.sqrt(random());
     return {vx:Math.cos(a)*speed*radius,vy:Math.sin(a)*speed*radius,
@@ -349,6 +366,20 @@ $('#fireworks').onclick=()=>{
 $('.page').addEventListener('click',e=>{
   if(!e.target.closest('button') && !window.getSelection().toString()) launch(e.pageX,e.pageY,0,Math.floor(random()*3));
 });
+
+function celebrateMidnight(){
+  const banner = $('#midnightShow');
+  if(!banner.hidden) return;
+  banner.hidden=false;
+  if(!reduced.matches){
+    for(let i=0;i<20;i++){
+      const x=[.17,.82,.5,.29,.7][i%5];
+      setTimeout(()=>launch(w*x,h*(.12+random()*.28),0,i%3),i*360);
+    }
+  }
+  setTimeout(()=>{banner.hidden=true;},9000);
+}
+tick();
 
 // Start on load, or on the first gesture when audible autoplay is blocked.
 const audio = $('#soundtrack');

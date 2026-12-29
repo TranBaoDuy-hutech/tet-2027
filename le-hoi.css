@@ -1,0 +1,52 @@
+#midnightShow:not([hidden]){position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(ellipse,#92070adb,#3d0005ed);color:#ffe18c;pointer-events:none;animation:midnight 9s both}
+#midnightShow span{text-transform:uppercase;letter-spacing:.35em;font-weight:bold}
+#midnightShow strong{text-align:center;text-wrap:balance;font:italic bold clamp(48px,8vw,144px)/1.15 'Times New Roman',serif;color:#fff0b5;text-shadow:0 0 38px #ff9d26aa}
+@keyframes midnight{0%,100%{opacity:0}10%,85%{opacity:1}}
+#lucky{display:inline-flex;gap:9px;align-items:center;background:#9b1010;color:#ffe7a8;border-radius:30px;padding:7px 15px;margin:0 auto 14px}
+#lucky small{font-size:13px}
+#lucky strong{font-size:17px}
+.exports{display:flex;align-items:center;gap:10px;margin:10px 0}
+.exports button{flex:1;justify-content:center;padding:12px 9px;font-size:15px}
+.exports #download,#keep{margin:0;background:linear-gradient(115deg,#ffb74a,#ffeab2,#ffbc50);color:#740903}
+.exports [hidden],#manualLink[hidden]{display:none}
+#linkCard{width:100%;justify-content:center;background:transparent;font-size:14px}
+#privacy{display:block;font-size:12px;line-height:1.4;margin-top:10px;text-align:center}
+#manualLink{margin:7px 0}
+#received{padding:22px 14px 0;width:min(96vw,60svh,560px);color:#ffe6ab}
+#gift{width:100%;border-radius:14px;box-shadow:0 10px 40px #38000085}
+#closeReceived{position:absolute;right:2px;top:2px;border-color:#ffcc6a;font-size:24px;padding:4px 12px;background:#940b0b}
+@media(max-width:810px){
+#card{width:min(100%,25svh)}
+#studio{padding:14px}
+#studio .exports{margin-top:4px}
+.themes{margin-bottom:10px}
+.details textarea{height:84px}
+#lucky{flex-wrap:wrap;justify-content:center}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:600px){
+.page{display:grid;min-height:max(100svh,355px)}
+.scene{inset:0;width:100%;height:100%;background-size:100% 100%;mask-image:none}
+.lanterns{display:none}
+header{position:absolute;top:0;left:3%;width:94%;padding:8px 0}
+.brand{font-size:18px;gap:6px}.brand svg{width:25px}
+#music{width:34px;height:34px}#fireworks{font-size:12px;padding:7px 10px}
+main{display:block;margin:0;width:47%;padding:52px 0 33px}
+section{width:100%}
+.year{font-size:10px;gap:8px}
+h1{font-size:min(10vw,18svh);margin:.04em 0}
+#caption{font-size:15px}
+.clock{width:78%;max-width:none;margin:6px auto 12px;font-size:9px}
+.clock div{padding:6px 0 8px;border-radius:10px 3px}
+.clock b{font-size:min(4vw,7.5svh)}
+.actions{gap:11px}
+.actions #draw,.actions #compose{font-size:12px;padding:9px;gap:4px}
+.actions svg{display:none}
+#dream{font-size:12px;margin-top:7px;padding:4px 8px}
+#dream svg{width:15px}
+footer{padding:12px 0 6px;font-size:11px}
+#received{width:min(92vw,450px)}
+}
+@media(orientation:landscape) and (min-width:600px) and (max-width:760px) and (min-height:541px){
+.lanterns{display:none}
+.clock{max-width:85%}
+}

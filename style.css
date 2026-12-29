@@ -2,7 +2,7 @@
 body{margin:0;background:#610306;color:#fff0ce;font:16px Arial,sans-serif}
 .page{min-height:100svh;position:relative;overflow:hidden;isolation:isolate;display:grid;align-items:center;background:radial-gradient(ellipse at 43% 50%,#ae0b09,#510003)}
 .scene,canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.scene{background:url(./dinh-mui.png) right center/100% 100% no-repeat;z-index:-2;animation:arrive 1.6s ease-out}
+.scene{background:url(./dinh-mui.webp) right center/100% 100% no-repeat;z-index:-2;animation:arrive 1.6s ease-out}
 @keyframes arrive{from{transform:scale(1.045);opacity:.35}}
 #sky{z-index:-1}
 #show{z-index:4}
@@ -148,4 +148,8 @@ main{margin-bottom:calc(43svh + 18px);padding:5px 0 6px}
 .burst{animation-duration:4.8s}
 #draw{animation:glowButton 2.6s ease-in-out infinite}
 @keyframes glowButton{50%{box-shadow:0 0 0 7px #ffbf391e,0 0 34px #ff9b3277,inset 0 -3px 2px #cb72264d}}
+}
+@media(max-width:420px){
+footer span{gap:4px;letter-spacing:0}
+footer span:before,footer span:after{width:clamp(0px,calc(50vw - 147px),35px)}
 }

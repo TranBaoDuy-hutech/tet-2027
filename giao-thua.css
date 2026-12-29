@@ -1,0 +1,50 @@
+#dream{border:0;padding:9px 15px;margin:15px auto 0;color:#ffdf9d;font-size:15px;letter-spacing:.02em;background:transparent;text-shadow:0 1px 4px #220500}
+#dream:hover{background:#fff1c519}
+#dream svg{filter:drop-shadow(0 0 5px #ffc35e)}
+#dreamBox{width:min(92vw,430px);color:#ffebbd;background:radial-gradient(circle at 50% 24%,#ad2714,#610509 55%);border-radius:26px;border:1px solid #ffd278;padding:40px 26px 26px}
+#dreamBox[open]{animation:enter .45s ease-out}
+#cancelDream{position:absolute;right:13px;top:13px;padding:0;width:36px;height:36px;justify-content:center;font-size:24px;background:#820e0b}
+#dreamTitle{font-size:clamp(27px,7vw,36px);margin:25px auto 18px}
+#dreamText{display:block;width:100%;margin:12px 0;padding:13px;font:16px/1.5 Arial;color:#fff4cf;background:#390001a1;border:1px solid #ffe39273;border-radius:12px;resize:vertical;outline-color:#ffda87}
+#dreamText::placeholder{color:#e9bf9d}
+#dreamBox small{display:block;font-size:13px;line-height:1.45;color:#ffdeb5}
+#release{margin:22px auto 0;background:linear-gradient(105deg,#ffbd53,#fff0ae,#ffbc50);color:#65100a;padding:14px 24px}
+.paperLight{position:relative;margin:auto;width:78px;height:97px;border-radius:46% 46% 25% 25% / 16% 16% 8% 8%;background:repeating-linear-gradient(90deg,transparent 0 18%,#a927163b 19%,#fff7a44d 20%),radial-gradient(ellipse at 50% 100%,#fffddd 8%,#ffda41 35%,#f85b19 74%,#b52414);box-shadow:0 0 45px #ff932e99,0 0 90px #ff502f55,inset 0 0 6px #ffee9480;transform:perspective(160px) rotateX(-11deg)}
+.paperLight:after{content:"";position:absolute;left:1%;right:1%;height:13%;bottom:-5%;border-radius:50%;background:radial-gradient(ellipse,#fffad4,#ffb42d 54%,#aa300c 58%);border:1px solid #ffcc7d}
+.paperLight:before{content:"✦";position:absolute;top:27%;color:#ac2f14;font-size:38px;left:50%;transform:translateX(-50%)}
+#flight{position:fixed;inset:0;z-index:20;pointer-events:none;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 80%,#95200de6,#350003f5);overflow:hidden}
+#flight[hidden]{display:none}
+#flight p{position:absolute;top:54%;max-width:min(86vw,670px);text-align:center;text-wrap:balance;overflow-wrap:anywhere;font:italic bold clamp(25px,4vw,46px)/1.4 'Times New Roman',serif;text-shadow:0 0 30px #ffbc4f80}
+#flight .paperLight{position:absolute;top:29%}
+#flight .distant{position:absolute;top:auto;bottom:-120px}
+@media(min-width:761px) and (min-aspect-ratio:1/1){
+main{padding-top:94px;padding-bottom:112px}
+.clock{margin-bottom:clamp(22px,3.6vh,50px)}
+}
+@media(max-height:780px) and (min-width:761px) and (min-aspect-ratio:1/1){
+main{padding:84px 0 93px}
+h1{font-size:min(11.2vw,18vh)}
+#dream{margin-top:11px}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+#dream{font-size:14px;margin-top:12px;padding:7px 12px;background:#630505a6}
+main{padding-top:10px}
+}
+@media(max-width:430px){
+#fireworks{font-size:0;gap:0;padding:0;width:42px;height:42px;justify-content:center}
+#fireworks svg{display:block;width:23px}
+}
+#skipFlight{position:absolute;bottom:5%;pointer-events:auto;background:#65020496;font-size:13px;z-index:2}
+#skipFlight:focus:not(:focus-visible){outline:none}
+@media(max-height:580px){#flight p{font-size:21px;top:48%}#flight .paperLight:not(.distant){top:12%}}
+@media(max-width:500px) and (orientation:portrait){
+main{margin-bottom:calc(clamp(59vw,44svh,95vw) + 16px);padding:8px 0}
+.scene{height:clamp(63vw,47svh,100vw)}
+.clock{margin:10px auto 19px}
+#dream{margin-top:10px}
+}
+@media(max-width:500px) and (max-height:740px) and (orientation:portrait){
+main{margin-bottom:calc(39svh + 14px)}
+.scene{height:42svh;background-position:right bottom}
+.actions #draw,.actions #compose{padding:11px}
+}
