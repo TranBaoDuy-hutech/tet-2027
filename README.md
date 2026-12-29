@@ -1,6 +1,6 @@
 # Tết Việt • Xuân Đinh Mùi 2027
 
-**[Mở Tết Việt 2027](https://duytb-uef.github.io/tet-2027/)** · [Xem một thiệp mẫu](https://duytb-uef.github.io/tet-2027/#thiep=0&recipient=Gia+%C4%91%C3%ACnh&sender=Duy&message=Ch%C3%BAc+c%E1%BA%A3+nh%C3%A0+n%C4%83m+m%E1%BB%9Bi+b%C3%ACnh+an%21)
+**[Mở Tết Việt 2027](https://tranbaoduy-hutech.github.io/tet-2027/)** · [Xem một thiệp mẫu](https://tranbaoduy-hutech.github.io/tet-2027/#thiep=0&recipient=Gia+%C4%91%C3%ACnh&sender=Duy&message=Ch%C3%BAc+c%E1%BA%A3+nh%C3%A0+n%C4%83m+m%E1%BB%9Bi+b%C3%ACnh+an%21)
 
 ![Dê vàng giữa hoa mai và mây son trong đêm đón xuân Đinh Mùi](./tet-viet.jpg)
 
@@ -38,7 +38,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Mở [http://127.0.0.1:8000/](http://127.0.0.1:8000/) và nhấn `Ctrl+C` trong cửa sổ dòng lệnh khi muốn dừng.
 
-**Để gửi thiệp cho người khác**, hãy tạo liên kết từ [trang công khai](https://duytb-uef.github.io/tet-2027/). Liên kết bắt đầu bằng `file://` hoặc trỏ tới `127.0.0.1` chỉ dùng để thử trên máy của bạn.
+**Để gửi thiệp cho người khác**, hãy tạo liên kết từ [trang công khai](https://tranbaoduy-hutech.github.io/tet-2027/). Liên kết bắt đầu bằng `file://` hoặc trỏ tới `127.0.0.1` chỉ dùng để thử trên máy của bạn.
 
 ## Chỉnh sửa dự án
 
@@ -62,4 +62,4 @@ Sau khi triển khai, hãy mở trang trên điện thoại, thử tạo thiệp
 
 ---
 
-**Thiết kế và phát triển bởi [Trần Bảo Duy](https://github.com/duytb-uef).**
+**Thiết kế và phát triển bởi [Trần Bảo Duy](https://github.com/TranBaoDuy-hutech).**
