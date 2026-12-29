@@ -50,7 +50,7 @@ Mở [http://127.0.0.1:8000/](http://127.0.0.1:8000/) và nhấn `Ctrl+C` trong 
 | [thiep.js](./thiep.js) và [thiep.css](./thiep.css) | Vẽ thiệp, xuất PNG, tạo liên kết và gửi lời đáp |
 | [giao-thua.js](./giao-thua.js) và [giao-thua.css](./giao-thua.css) | Nhập điều ước và điều khiển hiệu ứng thả đèn |
 | [dinh-mui.webp](./dinh-mui.webp), [den-long.svg](./den-long.svg), [mai.svg](./mai.svg) | Tranh nền, đèn lồng và biểu tượng trang |
-| [tet-viet.jpg](./tet-viet.jpg) và [nhac-tet.m4a](./nhac-tet.m4a) | Ảnh xem trước khi chia sẻ và nhạc nền |
+| [tet-viet.jpg](./tet-viet.jpg) và [nhac-tet-2027.m4a](./nhac-tet-2027.m4a) | Ảnh xem trước khi chia sẻ và nhạc nền |
 
 ## Triển khai trên GitHub Pages
 
