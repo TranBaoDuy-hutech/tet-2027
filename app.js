@@ -45,23 +45,94 @@ const wishes = [
   ['Cát tường','Chúc gia đình bạn đón xuân ấm áp, trong nhà hòa thuận, ngoài ngõ rộn ràng tin vui.']
 ];
 const luckyAmounts = [2027, 16888, 68686, 88888, 168000, 202700, 686868, 999999];
-let last = -1;
-const modal = $('dialog');
-function draw() {
-  let n;
-  do { n = Math.floor(Math.random()*wishes.length); } while(n === last);
-  last = n;
-  $('#fortune').textContent = wishes[n][0];
-  $('#amount').textContent = luckyAmounts[Math.floor(Math.random()*luckyAmounts.length)].toLocaleString('vi-VN')+' ₫';
-  $('#wish').textContent = wishes[n][1];
-  $('#copy').textContent = 'Sao chép lời chúc';
-  if (!modal.open) modal.showModal();
-  modal.classList.remove("reveal");
-  void modal.offsetWidth;
-  modal.classList.add("reveal");
-  celebrateFortune();
+const modal = $('#luck');
+const packetNames = ['Phúc','Lộc','Thọ','An','Tài','Hỷ'];
+const luckKey = 'tet-2027.daily-envelope';
+const vietnamDate = new Intl.DateTimeFormat('en-CA',{
+  timeZone:'Asia/Ho_Chi_Minh', year:'numeric',month:'2-digit',day:'2-digit'
+});
+let memoryPick, revealTimer;
+function today(){return vietnamDate.format(Date.now());}
+function readPick(){
+  let pick;
+  try { pick=JSON.parse(localStorage.getItem(luckKey)); } catch {}
+  for(const p of [pick,memoryPick]){
+    if(p?.date===today() && Number.isInteger(p.slot) && packetNames[p.slot] &&
+      Number.isInteger(p.wish) && wishes[p.wish] && luckyAmounts.includes(p.amount)) return p;
+  }
 }
-$('#draw').onclick = $('#again').onclick = draw;
+function showPick(p,fresh=false){
+  clearTimeout(revealTimer);
+  $('#picker').hidden=true;
+  $('#prize').hidden=false;
+  modal.classList.remove('choosing');
+  modal.setAttribute('aria-labelledby','fortune');
+  $('#selectedPacket').textContent='Bao '+packetNames[p.slot];
+  $('#fortune').textContent=wishes[p.wish][0];
+  $('#amount').textContent=p.amount.toLocaleString('vi-VN')+' ₫';
+  $('#wish').textContent=wishes[p.wish][1];
+  $('#copy').textContent='Sao chép lời chúc';
+  $('#nextTurn').textContent='Lượt mới lúc 0 giờ ngày mai theo giờ Việt Nam.';
+  try {
+    if(!localStorage.getItem(luckKey)) throw new Error();
+  } catch { $('#nextTurn').textContent='Trình duyệt chỉ giữ kết quả trong lần mở trang này.'; }
+  if(!modal.open) modal.showModal();
+  modal.scrollTop=0;
+  $('#close').focus({preventScroll:true});
+  if(fresh){
+    modal.classList.add('reveal');
+    celebrateFortune();
+  }
+}
+function deal(pool){
+  const entries=[...pool];
+  return packetNames.map(()=>entries.splice(Math.floor(Math.random()*entries.length),1)[0]);
+}
+function openPackets(){
+  modal.classList.remove('reveal');
+  const existing=readPick();
+  if(existing) return showPick(existing);
+  const amounts=deal(luckyAmounts);
+  const messages=deal(wishes.map((_,i)=>i));
+  const grid=$('#packets');
+  grid.replaceChildren();
+  $('#picker').hidden=false;
+  $('#prize').hidden=true;
+  modal.classList.add('choosing');
+  modal.setAttribute('aria-labelledby','pickTitle');
+  packetNames.forEach((name,slot)=>{
+    const button=document.createElement('button');
+    button.className='packet';
+    button.setAttribute('aria-label','Mở bao '+name);
+    button.style.setProperty('--order',slot);
+    button.innerHTML='<span class="fold"></span><span class="stamp">'+name+'</span><span class="yearMark">2027</span>';
+    button.onclick=()=>{
+      const saved=readPick();
+      if(saved) return showPick(saved);
+      const result={date:today(),slot,wish:messages[slot],amount:amounts[slot]};
+      memoryPick=result;
+      try {localStorage.setItem(luckKey,JSON.stringify(result));} catch {}
+      for(const item of grid.children) item.disabled=true;
+      button.classList.add('chosen');
+      if(reduced.matches) showPick(result,true);
+      else revealTimer=setTimeout(()=>showPick(result,true),560);
+    };
+    grid.append(button);
+  });
+  modal.showModal();
+  modal.scrollTop=0;
+}
+$('#draw').onclick=openPackets;
+modal.onclose=()=>{
+  clearTimeout(revealTimer);
+  modal.querySelectorAll('.confetti').forEach(piece=>piece.remove());
+};
+window.addEventListener('storage',e=>{
+  if(e.key===luckKey && modal.open && !$('#picker').hidden){
+    const result=readPick();
+    if(result) showPick(result);
+  }
+});
 $('#close').onclick = () => modal.close();
 modal.onclick = e => {
   if (e.target !== modal) return;
@@ -217,6 +288,7 @@ function celebrateFortune(){
     const x=(random()-.5)*420;
     const y=140+random()*250;
     piece.style.background=['#ffdb56','#e94a25','#fff4b2'][i%3];
+    if(i%3===0) piece.classList.add("coin");
     modal.append(piece);
     const motion=piece.animate([
       {transform:'translate(0,0) scale(0)',opacity:0},

@@ -20,8 +20,9 @@
 <link rel="stylesheet" href="./thiep.css">
 <link rel="stylesheet" href="./giao-thua.css?v=do">
 <link rel="stylesheet" href="./le-hoi.css">
+<link rel="stylesheet" href="./li-xi.css">
 <link rel="preload" as="image" href="./dinh-mui.webp">
-<script defer src="./app.js?v=tet5"></script>
+<script defer src="./app.js?v=lixi1"></script>
 <script defer src="./thiep.js?v=tet5"></script>
 <script defer src="./giao-thua.js?v=do"></script>
 </head>
@@ -80,7 +81,7 @@
 <div><b>00</b>Ngày</div><i>:</i><div><b>00</b>Giờ</div><i>:</i><div><b>00</b>Phút</div><i>:</i><div><b>00</b>Giây</div>
 </div>
 <div class="actions">
-<button id="draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M4 6Q12 14 20 6"/><circle cx="12" cy="11" r="2.7" fill="#ffda85"/></svg>Hái lộc đầu năm</button>
+<button id="draw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M4 6Q12 14 20 6"/><circle cx="12" cy="11" r="2.7" fill="#ffda85"/></svg>Lì xì may mắn</button>
 <button id="compose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7M3 18l6-7m12 7-6-7"/></svg>Tạo thiệp Tết</button>
 </div>
 <button id="dream"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true"><path d="M5 5Q12 0 19 5L17 18Q12 21 7 18ZM7 18Q12 15 17 18M12 17V8M12 20v3"/><path d="m9 12 3-5 3 5"/></svg>Thả đèn ước nguyện</button>
@@ -91,11 +92,19 @@
 <div id="midnightShow" hidden role="status"><span>Xuân Đinh Mùi</span><strong>Chúc mừng năm mới!</strong><span>2027</span></div>
 <canvas id="show" aria-hidden="true"></canvas>
 </div>
-<dialog aria-labelledby="fortune">
+<dialog id="luck" aria-labelledby="pickTitle">
 <button id="close" aria-label="Đóng">×</button>
+<div id="picker">
+<div class="year">Xuân Đinh Mùi</div>
+<h2 id="pickTitle">Lì xì may mắn</h2>
+<p>Chọn một bao để mở lộc hôm nay</p>
+<div id="packets"></div>
+<small id="rule">Mỗi ngày một lượt · Lì xì tượng trưng</small>
+</div>
+<div id="prize" hidden>
 <div class="letter" aria-live="polite">
 <svg viewBox="-30 -30 60 60"><use href="#mai"/></svg>
-<div class="year">Lộc Đinh Mùi</div>
+<div class="year" id="selectedPacket"></div>
 <h2 id="fortune"></h2>
 <div id="lucky"><small>Lì xì tượng trưng</small><strong id="amount"></strong></div>
 <p id="wish"></p>
@@ -103,7 +112,8 @@
 <div class="pocket"><div class="seal"><svg viewBox="-30 -30 60 60"><use href="#mai"/></svg></div></div>
 <button id="copy">Sao chép lời chúc</button>
 <button id="fromWish">Tạo thiệp với lời chúc này</button>
-<button id="again">Hái lộc khác</button>
+<p id="nextTurn"></p>
+</div>
 </dialog>
 <dialog id="studio" aria-labelledby="studioTitle">
 <button id="leave" aria-label="Đóng">×</button>
