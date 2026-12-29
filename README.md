@@ -8,7 +8,7 @@ Tết Việt là trang web đón giao thừa và gửi lời chúc đầu năm. 
 
 ## Gửi thiệp trong ba bước
 
-1. Chọn **Tạo thiệp Tết** hoặc mở **Hái lộc đầu năm** rồi chọn **Tạo thiệp với lời chúc này**.
+1. Chọn **Tạo thiệp Tết** hoặc mở **Lì xì may mắn** rồi chọn **Tạo thiệp với lời chúc này**.
 2. Chọn mẫu **Đỏ son**, **Đêm xuân** hoặc **Ngọc bích**. Điền tên người nhận, tên người gửi và lời chúc. Bản xem trước thay đổi ngay khi bạn nhập.
 3. Chọn **Sao chép liên kết thiệp** để gửi qua tin nhắn. Người nhận có thể lưu ảnh hoặc chọn **Gửi lời đáp** để tạo thiệp mới với tên hai bên đã đổi chỗ.
 
@@ -19,7 +19,8 @@ Bạn cũng có thể tải ảnh PNG kích thước **1080 × 1350 px**. Nút *
 ## Trải nghiệm đón xuân
 
 - **Đếm ngược** đến 00:00 ngày 06/02/2027 theo giờ Việt Nam (UTC+7). Nếu đang mở trang lúc giao thừa, bạn sẽ thấy lời chúc năm mới và màn pháo hoa đặc biệt.
-- **Hái lộc** để nhận một trong 18 lời chúc cùng số tiền lì xì tượng trưng. Trang không thực hiện giao dịch tiền thật.
+- **Lì xì may mắn** cho bạn chọn một trong sáu bao Phúc, Lộc, Thọ, An, Tài và Hỷ để nhận một trong 18 lời chúc cùng số tiền tượng trưng. Không có giao dịch tiền thật.
+- **Mỗi ngày một lượt** trên mỗi trình duyệt và từng địa chỉ website. Mở lại trong ngày để xem kết quả cũ. Lượt mới bắt đầu lúc 0 giờ theo giờ Việt Nam. Kết quả lưu trong bộ nhớ trình duyệt. Nếu bạn xóa dữ liệu trang hoặc chặn lưu trữ, giới hạn có thể mất khi tải lại.
 - **Thả đèn ước nguyện** để ngắm điều ước bay lên cùng 20 đèn trời. Nội dung chỉ hiển thị trên thiết bị và không được lưu.
 - **Bắn pháo hoa** bằng nút ở góc trên hoặc chạm vào nền để chọn vị trí nổ.
 - **Bật hoặc tắt nhạc** bằng nút loa. Trang thử phát nhạc khi mở. Nếu trình duyệt chặn tự phát, hãy chạm vào trang hoặc nhấn nút loa.
@@ -46,7 +47,7 @@ Mở [http://127.0.0.1:8000/](http://127.0.0.1:8000/) và nhấn `Ctrl+C` trong 
 | --- | --- |
 | [index.html](./index.html) | Bố cục, các hộp thoại và thông tin xem trước khi chia sẻ |
 | [app.js](./app.js) | Mốc giao thừa, danh sách lời chúc, lì xì, pháo hoa và nhạc nền |
-| [style.css](./style.css) và [le-hoi.css](./le-hoi.css) | Giao diện chính, hiệu ứng giao thừa và bố cục màn hình ngang |
+| [style.css](./style.css) và [le-hoi.css](./le-hoi.css), [li-xi.css](./li-xi.css) | Giao diện chính, hiệu ứng giao thừa và bố cục màn hình ngang |
 | [thiep.js](./thiep.js) và [thiep.css](./thiep.css) | Vẽ thiệp, xuất PNG, tạo liên kết và gửi lời đáp |
 | [giao-thua.js](./giao-thua.js) và [giao-thua.css](./giao-thua.css) | Nhập điều ước và điều khiển hiệu ứng thả đèn |
 | [dinh-mui.webp](./dinh-mui.webp), [den-long.svg](./den-long.svg), [mai.svg](./mai.svg) | Tranh nền, đèn lồng và biểu tượng trang |

@@ -1,0 +1,51 @@
+#luck.choosing{
+  width:min(94vw,548px);padding:34px clamp(13px,4vw,36px) 22px;
+  background:radial-gradient(ellipse at 50% 42%,#ca341a,#7a080b 64%,#4e0106);
+  border:1px solid #ffda83;border-radius:26px;box-shadow:inset 0 0 0 6px #680707,inset 0 0 0 7px #ffcb6166,0 30px 70px #32000299;
+  color:#ffedc5;max-height:94svh
+}
+#luck.choosing #close{right:11px;top:11px;width:35px;height:35px;font-size:23px}
+#picker .year{color:#ffcf74;letter-spacing:.24em}
+#picker .year:before,#picker .year:after{background:linear-gradient(to right,transparent,#ffce68) center/100% 1px no-repeat}
+#pickTitle{font-size:clamp(33px,7vw,48px);margin:8px auto 4px;color:#ffe19a}
+#picker p{font-size:clamp(14px,3.6vw,17px)}
+#packets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.5vw,21px);margin:23px auto 18px;max-width:min(100%,60svh)}
+.packet{
+  position:relative;isolation:isolate;display:grid;place-items:center;padding:0;
+  aspect-ratio:3/4;border-radius:9%;border:1px solid #ffcc60;
+  background:radial-gradient(ellipse at 40% 15%,#ff7237,transparent 50%),linear-gradient(145deg,#f03317,#aa0411 80%);
+  box-shadow:0 7px 12px #38000080,inset 0 0 0 4px #cb1e12,inset 0 0 0 5px #ffe09575;
+  animation:packet-in .36s calc(var(--order)*55ms) backwards;
+  container-type:inline-size
+}
+.packet:nth-child(even){background:linear-gradient(145deg,#ed2719,#81020b)}
+.packet:before,.packet:after{content:"";position:absolute;inset:47% 6% 6%;background:repeating-radial-gradient(ellipse at 0 100%,transparent 0 7%,#ffd36563 8%,transparent 9% 13%);mask-image:linear-gradient(0deg,#000,transparent)}
+.packet:after{transform:scaleX(-1)}
+.fold{position:absolute;inset:0 0 70%;background:linear-gradient(152deg,#ff5531,#c30b10 57%,#93020c);border-bottom:2px solid #ffa332;border-radius:11% 11% 60% 60% / 32% 32% 70% 70%;transform-origin:top;box-shadow:0 6px 10px #6c01065e}
+.fold:after{content:"✿";border-radius:50%;position:absolute;bottom:0;left:50%;transform:translate(-50%,50%);width:18cqw;line-height:18cqw;background:#ffcd60;color:#a30d0a;font-size:14cqw}
+.stamp{z-index:1;display:grid;place-items:center;width:64%;aspect-ratio:1;border-radius:50%;border:3px double #ffdb80;color:#fff0ae;font:italic bold 23cqw 'Times New Roman';transform:translateY(11%);background:radial-gradient(#d6210d,#90030b);text-shadow:0 2px 3px #730002}
+.yearMark{position:absolute;bottom:9%;font-size:9cqw;letter-spacing:.26em;color:#ffe089}
+.packet:enabled:hover{transform:translateY(-6px) rotate(-2deg);filter:brightness(1.16);box-shadow:0 4px 22px #ffbb456b}
+.packet:disabled:not(.chosen){opacity:.34;transform:scale(.94)}
+.packet.chosen{z-index:2;animation:pick .56s forwards}
+.chosen .fold{transform:perspective(280px) rotateX(155deg);transition:transform .42s}
+@keyframes packet-in{from{transform:translateY(20px) scale(.85);opacity:0}}
+@keyframes pick{50%,100%{transform:scale(1.1);box-shadow:0 0 35px #ffbc39;filter:brightness(1.25)}}
+#rule,#nextTurn{font-size:13px;color:#ffe2a9;line-height:1.5}
+#nextTurn{margin-top:7px}
+#luck .coin{width:21px;height:21px;border-radius:50%;border:2px solid #fff195;background:radial-gradient(#bc600b 18%,#ffd83c 22%,#ffad1b 70%)!important;box-shadow:0 0 9px #ffb438}
+#luck .confetti{pointer-events:none}
+@media(max-height:640px) and (orientation:landscape){
+ #luck.choosing{width:min(95vw,860px);padding:19px 24px}
+ #pickTitle{font-size:29px;margin:4px auto}
+ #packets{grid-template-columns:repeat(6,minmax(0,1fr));max-width:min(100%,205svh);margin:15px auto 12px;gap:10px}
+ #picker .year{display:none}
+}
+@media(max-height:680px){
+ #luck:not(.choosing){padding-top:24px}
+ #prize .letter{padding:20px 17px 48px}
+ #prize .letter svg{display:none}
+ #fortune{margin:10px auto;font-size:32px}
+ #prize .letter p{font-size:15px}
+ #prize #copy{margin-top:12px}
+}
